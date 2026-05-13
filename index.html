@@ -9,21 +9,61 @@
 
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background: linear-gradient(135deg, #f5f7fa 0%, #e4ecf3 100%);
+    background: linear-gradient(135deg, #fff5f7 0%, #ffe4ec 100%);
     min-height: 100vh;
     display: flex;
     justify-content: center;
     padding: 40px 16px;
     color: #2d3748;
+    overflow-x: hidden;
   }
 
   .app {
+    position: relative;
+    z-index: 1;
     width: 100%;
     max-width: 480px;
     background: #ffffff;
     border-radius: 16px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
     padding: 32px;
+  }
+
+  .petals {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .petal {
+    position: absolute;
+    top: -8vh;
+    width: 16px;
+    height: 20px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'><path d='M10 2 C 3 9, 3 18, 10 22 C 17 18, 17 9, 10 2 Z' fill='%23fbb6ce'/></svg>");
+    background-repeat: no-repeat;
+    background-size: contain;
+    will-change: transform, opacity;
+    animation: petal-fall var(--duration, 12s) linear var(--delay, 0s) infinite;
+  }
+
+  @keyframes petal-fall {
+    0% {
+      transform: translate3d(0, -10vh, 0) rotate(0deg) scale(var(--scale, 1));
+      opacity: 0;
+    }
+    10% { opacity: 0.85; }
+    90% { opacity: 0.85; }
+    100% {
+      transform: translate3d(var(--drift, 60px), 110vh, 0) rotate(540deg) scale(var(--scale, 1));
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .petals { display: none; }
   }
 
   h1 {
@@ -293,6 +333,24 @@
   </div>
 
 <script>
+  (function spawnPetals(n = 24) {
+    const container = document.createElement('div');
+    container.className = 'petals';
+    container.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('span');
+      p.className = 'petal';
+      const duration = 10 + Math.random() * 8;
+      p.style.left = (Math.random() * 100) + 'vw';
+      p.style.setProperty('--duration', duration + 's');
+      p.style.setProperty('--delay', (-Math.random() * duration) + 's');
+      p.style.setProperty('--drift', ((Math.random() - 0.5) * 240) + 'px');
+      p.style.setProperty('--scale', (0.6 + Math.random() * 0.6).toFixed(2));
+      container.appendChild(p);
+    }
+    document.body.insertBefore(container, document.body.firstChild);
+  })();
+
   const input = document.getElementById('item-input');
   const categorySelect = document.getElementById('category-select');
   const addBtn = document.getElementById('add-btn');
