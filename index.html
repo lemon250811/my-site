@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>여행 준비물 체크리스트</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4ecf3 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px;
+    color: #2d3748;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 480px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    padding: 32px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    color: #718096;
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  .progress {
+    background: #f7fafc;
+    border: 1px solid #edf2f7;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+
+  .progress-text {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 8px;
+  }
+
+  .progress-percent {
+    color: #4299e1;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .progress-bar {
+    background: #edf2f7;
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    background: linear-gradient(90deg, #4299e1, #63b3ed);
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  #category-select {
+    padding: 12px 10px;
+    font-size: 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #2d3748;
+    outline: none;
+    cursor: pointer;
+  }
+
+  #category-select:focus {
+    border-color: #4299e1;
+  }
+
+  #item-input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    font-size: 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  #item-input:focus {
+    border-color: #4299e1;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .presets-label {
+    font-size: 12px;
+    color: #718096;
+    margin-right: 2px;
+  }
+
+  .preset-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #4a5568;
+    background: #f7fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .preset-btn:hover {
+    background: #ebf8ff;
+    color: #2b6cb0;
+    border-color: #bee3f8;
+  }
+
+  .category-header {
+    font-size: 12px;
+    font-weight: 600;
+    color: #718096;
+    letter-spacing: 0.04em;
+    margin: 14px 0 6px;
+    padding-left: 2px;
+  }
+
+  .category-header:first-child {
+    margin-top: 0;
+  }
+
+  .edit-input {
+    flex: 1;
+    font-size: 14px;
+    color: #2d3748;
+    padding: 4px 8px;
+    border: 1px solid #4299e1;
+    border-radius: 6px;
+    outline: none;
+    font-family: inherit;
+  }
+
+  #add-btn {
+    padding: 12px 20px;
+    background: #4299e1;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  #add-btn:hover {
+    background: #3182ce;
+  }
+
+  #add-btn:active {
+    background: #2b6cb0;
+  }
+
+  .list {
+    list-style: none;
+  }
+
+  .empty {
+    text-align: center;
+    color: #a0aec0;
+    font-size: 13px;
+    padding: 30px 0;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #edf2f7;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    transition: background 0.15s;
+  }
+
+  .item:hover {
+    background: #f7fafc;
+  }
+
+  .item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #4299e1;
+    flex-shrink: 0;
+  }
+
+  .item-label {
+    flex: 1;
+    font-size: 14px;
+    color: #2d3748;
+    word-break: break-word;
+    cursor: pointer;
+  }
+
+  .item.done .item-label {
+    text-decoration: line-through;
+    color: #a0aec0;
+  }
+
+  .delete-btn {
+    background: transparent;
+    border: none;
+    color: #cbd5e0;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: color 0.15s, background 0.15s;
+    line-height: 1;
+  }
+
+  .delete-btn:hover {
+    color: #e53e3e;
+    background: #fff5f5;
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <h1>여행 준비물</h1>
+    <p class="subtitle">떠나기 전에 하나씩 체크해보세요</p>
+
+    <div class="progress">
+      <div class="progress-text">
+        <span id="progress-label">0개 중 0개 완료</span>
+        <span class="progress-percent" id="progress-percent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="input-row">
+      <select id="category-select" aria-label="카테고리">
+        <option value="서류">서류</option>
+        <option value="전자기기">전자기기</option>
+        <option value="의류">의류</option>
+        <option value="세면도구">세면도구</option>
+        <option value="캠핑장비">캠핑장비</option>
+        <option value="기타" selected>기타</option>
+      </select>
+      <input type="text" id="item-input" placeholder="예: 여권, 충전기, 칫솔..." maxlength="50" />
+      <button id="add-btn">추가</button>
+    </div>
+
+    <div class="presets">
+      <span class="presets-label">템플릿</span>
+      <button class="preset-btn" data-preset="overseas">해외여행</button>
+      <button class="preset-btn" data-preset="domestic">국내여행</button>
+      <button class="preset-btn" data-preset="camping">캠핑</button>
+      <button class="preset-btn" data-preset="business">출장</button>
+    </div>
+
+    <ul class="list" id="list"></ul>
+  </div>
+
+<script>
+  const input = document.getElementById('item-input');
+  const categorySelect = document.getElementById('category-select');
+  const addBtn = document.getElementById('add-btn');
+  const list = document.getElementById('list');
+  const progressLabel = document.getElementById('progress-label');
+  const progressPercent = document.getElementById('progress-percent');
+  const progressFill = document.getElementById('progress-fill');
+
+  const CATEGORY_ORDER = ['서류', '전자기기', '의류', '세면도구', '캠핑장비', '기타'];
+
+  const PRESETS = {
+    overseas: [
+      ['여권', '서류'], ['항공권/이티켓', '서류'], ['비자', '서류'],
+      ['여행자보험', '서류'], ['환전한 현금', '서류'], ['신용/체크카드', '서류'],
+      ['휴대폰', '전자기기'], ['충전기/케이블', '전자기기'], ['보조배터리', '전자기기'],
+      ['멀티 어댑터', '전자기기'], ['이어폰', '전자기기'],
+      ['속옷', '의류'], ['양말', '의류'], ['편한 옷', '의류'],
+      ['겉옷/자켓', '의류'], ['잠옷', '의류'],
+      ['칫솔/치약', '세면도구'], ['샴푸/린스', '세면도구'],
+      ['바디워시', '세면도구'], ['수건', '세면도구'],
+    ],
+    domestic: [
+      ['신분증', '서류'], ['신용/체크카드', '서류'],
+      ['휴대폰', '전자기기'], ['충전기/케이블', '전자기기'], ['보조배터리', '전자기기'],
+      ['속옷', '의류'], ['양말', '의류'], ['편한 옷', '의류'], ['잠옷', '의류'],
+      ['칫솔/치약', '세면도구'], ['수건', '세면도구'],
+    ],
+    camping: [
+      ['신분증', '서류'], ['예약 확인서', '서류'],
+      ['휴대폰', '전자기기'], ['충전기/케이블', '전자기기'],
+      ['보조배터리', '전자기기'], ['헤드랜턴', '전자기기'],
+      ['활동복', '의류'], ['방한복', '의류'],
+      ['여분 양말', '의류'], ['우비/방수자켓', '의류'],
+      ['칫솔/치약', '세면도구'], ['수건', '세면도구'], ['물티슈', '세면도구'],
+      ['텐트', '캠핑장비'], ['침낭', '캠핑장비'], ['매트/에어매트', '캠핑장비'],
+      ['버너/연료', '캠핑장비'], ['코펠/식기', '캠핑장비'],
+      ['아이스박스', '캠핑장비'], ['의자/테이블', '캠핑장비'], ['구급함', '캠핑장비'],
+    ],
+    business: [
+      ['신분증', '서류'], ['명함', '서류'], ['출장 관련 서류', '서류'],
+      ['신용/체크카드', '서류'],
+      ['노트북', '전자기기'], ['노트북 충전기', '전자기기'],
+      ['휴대폰', '전자기기'], ['충전기/케이블', '전자기기'], ['보조배터리', '전자기기'],
+      ['정장/셔츠', '의류'], ['구두', '의류'], ['넥타이', '의류'],
+      ['속옷', '의류'], ['양말', '의류'],
+      ['칫솔/치약', '세면도구'], ['면도기', '세면도구'], ['수건', '세면도구'],
+    ],
+  };
+
+  const items = [];
+  let nextId = 1;
+
+  function render() {
+    list.innerHTML = '';
+
+    if (items.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'empty';
+      empty.textContent = '아직 등록된 항목이 없습니다.';
+      list.appendChild(empty);
+    } else {
+      for (const cat of CATEGORY_ORDER) {
+        const group = items.filter((it) => it.category === cat);
+        if (group.length === 0) continue;
+
+        const header = document.createElement('li');
+        header.className = 'category-header';
+        header.textContent = cat;
+        list.appendChild(header);
+
+        group.forEach((item) => list.appendChild(renderItem(item)));
+      }
+    }
+
+    const total = items.length;
+    const done = items.filter((it) => it.done).length;
+    const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+    progressLabel.textContent = `${total}개 중 ${done}개 완료`;
+    progressPercent.textContent = `${percent}%`;
+    progressFill.style.width = percent + '%';
+  }
+
+  function renderItem(item) {
+    const li = document.createElement('li');
+    li.className = 'item' + (item.done ? ' done' : '');
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = item.done;
+    checkbox.id = 'item-' + item.id;
+    checkbox.addEventListener('change', () => toggleItem(item.id));
+
+    const label = document.createElement('label');
+    label.className = 'item-label';
+    label.htmlFor = checkbox.id;
+    label.textContent = item.text;
+    label.title = '더블클릭으로 수정';
+    label.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      startEdit(li, label, item);
+    });
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.className = 'delete-btn';
+    deleteBtn.setAttribute('aria-label', '삭제');
+    deleteBtn.textContent = '×';
+    deleteBtn.addEventListener('click', () => deleteItem(item.id));
+
+    li.appendChild(checkbox);
+    li.appendChild(label);
+    li.appendChild(deleteBtn);
+    return li;
+  }
+
+  function startEdit(li, label, item) {
+    const editor = document.createElement('input');
+    editor.type = 'text';
+    editor.className = 'edit-input';
+    editor.value = item.text;
+    editor.maxLength = 50;
+    label.replaceWith(editor);
+    editor.focus();
+    editor.select();
+
+    let finished = false;
+    const finish = (save) => {
+      if (finished) return;
+      finished = true;
+      if (save) {
+        const t = editor.value.trim();
+        if (t) item.text = t;
+      }
+      render();
+    };
+
+    editor.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter') finish(true);
+      else if (e.key === 'Escape') finish(false);
+    });
+    editor.addEventListener('blur', () => finish(true));
+  }
+
+  function addItem() {
+    const text = input.value.trim();
+    if (!text) return;
+    const category = categorySelect.value;
+    items.push({ id: nextId++, text, done: false, category });
+    input.value = '';
+    input.focus();
+    render();
+  }
+
+  function applyPreset(key) {
+    const preset = PRESETS[key];
+    if (!preset) return;
+    const existing = new Set(items.map((it) => it.text));
+    for (const [text, category] of preset) {
+      if (existing.has(text)) continue;
+      items.push({ id: nextId++, text, done: false, category });
+      existing.add(text);
+    }
+    render();
+  }
+
+  function toggleItem(id) {
+    const item = items.find((it) => it.id === id);
+    if (item) item.done = !item.done;
+    render();
+  }
+
+  function deleteItem(id) {
+    const index = items.findIndex((it) => it.id === id);
+    if (index !== -1) items.splice(index, 1);
+    render();
+  }
+
+  addBtn.addEventListener('click', addItem);
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    if (e.isComposing || e.keyCode === 229) return;
+    addItem();
+  });
+
+  document.querySelectorAll('.preset-btn').forEach((btn) => {
+    btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+  });
+
+  render();
+</script>
+</body>
+</html>
